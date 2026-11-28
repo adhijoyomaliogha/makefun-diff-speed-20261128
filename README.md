@@ -8,9 +8,9 @@ Exact drop-in replacement for `makefun-diff` 1.0.0 built for [make.fun](https://
 
 ## Approach
 
-- Zero-allocation Myers search using flat typed trace buffers (`Uint16Array` / `Int32Array`) and sentinel-terminated integer line IDs.
-- Exact $O(N)$ Patience LIS + small-gap Myers upper bound paired with admissible unique-line suffix lower-bound pruning to shrink the diagonal search space while preserving exact `makefun-diff` tie-breaks.
-- Direct prefix/suffix line slicing without intermediate `\n` string allocations.
+- **Direct-JSON SIMD128 WebAssembly (`wasm.js`)**: Streams `/input/cases.json` directly into WASM linear memory without `JSON.parse` / string allocation overhead, scans line boundaries with 128-bit SIMD, hashes & interns lines with generation-stamped hash slots plus sequential cursor prediction, and serializes `/output/answers.json` straight back from WASM memory.
+- **Mathematically Certified Snake-End Cut-Points**: Computes Patience LIS unique anchors, small-gap Myers distances, and a forward weighted-interval detour budget to prove which unique anchor snake ends are guaranteed on every optimal Myers path (preserving exact `makefun-diff` tie-breaks with 0% approximation), splitting `~30k`-line diffs into tiny local subproblems with admissible lower-bound Myers fallback (`myers_lb_full`) for large un-cut regions.
+- **Clean JS Fallback (`solve.js`)**: Automatically falls back to `JSON.parse` + `solve.js` (`PatienceUB` + LB-pruned Myers) if input contains escaped quotes/unicode (`\"`, `\uXXXX`), extra object keys, or >=100k lines.
 
 ## Run
 
